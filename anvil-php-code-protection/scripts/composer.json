@@ -1,0 +1,12 @@
+{
+  "require": {
+    "nikic/php-parser": "^5.8",
+    "php": "^8.4",
+    "ext-mbstring": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "SkillTools\\": "src/"
+    }
+  }
+}

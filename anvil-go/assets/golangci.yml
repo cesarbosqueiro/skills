@@ -1,0 +1,52 @@
+version: "2"
+linters:
+  default: none
+  enable:
+    - govet
+    - staticcheck
+    - errcheck
+    - revive
+    - gocritic
+    - unparam
+    - unconvert
+    - exhaustive
+    - gosec
+    - bodyclose
+    - contextcheck
+    - nilnil
+    - lll
+    - funlen
+    - gocyclo
+  settings:
+    lll:
+      line-length: 120
+      tab-width: 4
+    funlen:
+      lines: 40
+      statements: -1
+      ignore-comments: false
+    gocyclo:
+      min-complexity: 9
+    revive:
+      enable-all-rules: false
+      enable-default-rules: true
+      rules:
+        - name: exported
+          disabled: true
+        - name: package-comments
+          disabled: true
+        - name: receiver-naming
+          disabled: true
+    staticcheck:
+      checks:
+        - all
+        - -ST1000
+        - -ST1020
+        - -ST1021
+        - -ST1022
+  exclusions:
+    presets: []
+formatters:
+  enable:
+    - gofmt
+    - goimports
