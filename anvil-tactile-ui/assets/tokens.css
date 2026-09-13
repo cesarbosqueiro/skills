@@ -1,0 +1,65 @@
+/*
+  Instância da camada semântica de tokens da linguagem Tech Tactile / Industrial Developer UI.
+  Ver design-tokens.md (princípios) e visual-language.md (valores e justificativa).
+  Importar junto ao CSS de entrada do framework de utilitários; não duplicar estes valores em outro arquivo.
+*/
+
+:root {
+  --color-background: #08090a;
+  --color-background-elevated: #0c0e10;
+  --color-surface-1: #111315;
+  --color-surface-2: #15181b;
+  --color-surface-3: #1a1d20;
+
+  --color-text-primary: #f0f2f3;
+  --color-text-secondary: #8b9298;
+  --color-text-tertiary: #62696f;
+
+  --color-border: rgba(255, 255, 255, 0.075);
+  --color-border-strong: rgba(255, 255, 255, 0.13);
+
+  --color-accent: #ff9f5a;
+  --color-accent-highlight: #ffc085;
+
+  --color-success: #69e592;
+  --color-warning: #f0c86e;
+  --color-danger: #ff706a;
+  --color-info: #75bfff;
+
+  --font-family-interface: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-family-mono: "Geist Mono", "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+
+  --shadow-surface: inset 0 1px 0 rgba(255, 255, 255, 0.025), 0 14px 35px rgba(0, 0, 0, 0.14);
+  --shadow-elevated: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 8px 18px rgba(0, 0, 0, 0.16);
+
+  --motion-instant: 80ms;
+  --motion-fast: 140ms;
+  --motion-normal: 200ms;
+  --motion-slow: 360ms;
+  --motion-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --z-topbar: 15;
+  --z-sidebar: 20;
+  --z-toast: 60;
+  --z-modal: 80;
+  --z-command-palette: 90;
+
+  --target-size-min: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-instant: 0ms;
+    --motion-fast: 0ms;
+    --motion-normal: 0ms;
+    --motion-slow: 0ms;
+  }
+}

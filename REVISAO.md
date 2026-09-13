@@ -173,3 +173,34 @@ A configuração Expo inclui tsconfig próprio; sua integração com SDK, build 
 Não foram criados apps completos, arquivos Figma nem executados scanners contra aplicações reais.
 Revisão documental cobriu entrevista sem resposta, ausência de persistência, release preview, dependência incompatível,
 projeto com decisões já aceitas, design estático e avaliação mobile sem binário; esses cenários não são testes E2E.
+
+## Expansão do catálogo: design system e engenharia de UI
+
+Em 2026-09-13 foi acrescentado um décimo sétimo pacote local:
+
+- [anvil-tactile-ui](anvil-tactile-ui/SKILL.md): design system, arquitetura de componentes (primitives,
+  composite, domain, layout), tokens, a linguagem visual fixa Tech Tactile / Industrial Developer UI, motion,
+  estados/feedback, responsividade, acessibilidade, testes e checklist de revisão para UI web operacional.
+
+A [decisão de criação](docs/adr/0002-skill-anvil-tactile-ui.md) registra contexto, alternativas, escolha e
+consequências, incluindo a separação entre princípios universais (reutilizáveis fora desta estética) e a
+linguagem visual fixa do pacote. Nenhuma instalação em agente remoto ou registro externo foi realizada; o pacote
+segue local, com symlink em `~/.claude/skills/anvil-tactile-ui` no mesmo padrão dos demais.
+
+### Pesquisa e compatibilidade
+
+A pesquisa desta expansão reaproveitou React 19.3.0/TypeScript 7.0.2/ESLint 10.10.0/Vitest 5.0.0 já validados na
+expansão anterior e consultou fontes oficiais adicionais específicas de UI: Next.js 16.3.x (Active LTS desde
+2025-10-22), Tailwind CSS 4.3.x, o pacote `motion` 13.x (sucessor de `framer-motion`), Storybook 10.6.0
+(ESM-only), a migração de shadcn/ui para Base UI como default em 2026-07 (Radix continua suportado), TanStack
+Query 5.102.x, TanStack Table v9, React Hook Form 7.66+/Zod 4.1.x e `@axe-core/playwright` 4.13.x. Nenhuma versão
+alpha/beta/rc/canary foi adotada como estável.
+
+### Validação desta expansão
+
+Metadados de `SKILL.md` aprovados por `quick_validate.py` do skill-creator, executado num ambiente Python
+isolado (venv local com PyYAML, sem alterar o Python do sistema). Links internos Markdown revisados manualmente
+contra os arquivos do pacote; nenhum link quebrado. Os assets `eslint.config.mjs` e `tsconfig.json` são cópias
+dos assets já validados na expansão anterior, não configuração nova. Não foi criada aplicação completa, não
+foram gerados componentes `.tsx` executáveis nem executado Storybook/Playwright reais nesta tarefa; a cobertura
+de exemplo é só a prosa normativa e os templates dos arquivos de referência.
