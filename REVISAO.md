@@ -204,3 +204,19 @@ contra os arquivos do pacote; nenhum link quebrado. Os assets `eslint.config.mjs
 dos assets já validados na expansão anterior, não configuração nova. Não foi criada aplicação completa, não
 foram gerados componentes `.tsx` executáveis nem executado Storybook/Playwright reais nesta tarefa; a cobertura
 de exemplo é só a prosa normativa e os templates dos arquivos de referência.
+
+## Expansão do catálogo: documentação de entrega de cartão
+
+Em 2026-10-07 foi acrescentado um décimo oitavo pacote local:
+
+- [anvil-code-review-docs](anvil-code-review-docs/SKILL.md): documentação de entrega de cartão Jira para bugfix,
+  feature, hotfix e refactor, a partir do cartão, do MR do GitLab e do diff da branch.
+
+A [decisão de criação](docs/adr/0003-skill-anvil-code-review-docs.md) registra a unificação das skills de bugfix e
+feature, a derivação do cartão pela branch e o bloqueio da geração quando o escopo do cartão está incompleto.
+O pacote não contém scripts próprios: usa os de `.windsurf/skills/` do projeto-alvo por caminho relativo.
+
+### Validação desta expansão
+
+Links internos e limite de 120 colunas revisados. Templates conferidos contra os templates de MR do projeto-alvo.
+Não houve execução contra cartão Jira e MR reais; a coleta depende de `auth.json` configurado no projeto-alvo.
