@@ -220,3 +220,17 @@ O pacote não contém scripts próprios: usa os de `.windsurf/skills/` do projet
 
 Links internos e limite de 120 colunas revisados. Templates conferidos contra os templates de MR do projeto-alvo.
 Não houve execução contra cartão Jira e MR reais; a coleta depende de `auth.json` configurado no projeto-alvo.
+
+## Expansão do catálogo: análise de retrabalho
+
+Em 2026-10-08 foi acrescentado um décimo nono pacote local:
+
+- [anvil-rework-analysis](anvil-rework-analysis/SKILL.md): investigação de retrabalho em cartão Jira, com commit e
+  cartão de origem, intenção da alteração e verificação de regressão contra os cartões anteriores do mesmo fluxo.
+
+A [decisão de criação](docs/adr/0004-skill-anvil-rework-analysis.md) registra o caso IPTEC-12782 que originou o
+método e a separação em relação à documentação de entrega. O pacote não contém scripts próprios.
+
+### Validação desta expansão
+
+Links internos e limite de 120 colunas revisados. Não houve execução isolada contra outro cartão.
