@@ -29,3 +29,16 @@ Ler `quality.md` antes de produzir ou revisar código.
 - Gerar stubs do fonte no build, nunca por decifração posterior no ambiente do cliente.
 - Stubs não substituem runtime nem entram no autoload executável; paridade de contrato precisa ser testada.
 - Formato desconhecido, dependência não suportada ou geração parcial são erros explícitos.
+
+## Verificação adversarial com REA
+
+Testar a própria proteção como um operador faria, só em artefatos do produtor:
+
+- Pacote de distribuição: `open_binary` + `inspect_artifact` confirmam ausência de plaintext, encoder e chave mestra.
+- Loader nativo: `open_binary` e busca de strings e funções por segredo, chave fixa ou caminho de debug.
+- ELF Linux: `inspect_binary_layout` comprova PIE, RELRO, NX e canário declarados no build.
+- Achado vira caso em [testing.md](testing.md); limite real de proteção vai para o threat model.
+
+Requer o servidor MCP `rea` (pacote `rea-agents`). Ausente: rodar
+`npx -y rea-agents@latest doctor --client <claude_code|codex> --json` e registrar a inspeção como não executada;
+não alterar a configuração do agente sem plano e aprovação. Cada conclusão cita o Evidence ID retornado.

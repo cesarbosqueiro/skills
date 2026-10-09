@@ -28,3 +28,15 @@ Para projeto novo, documentar brief e decisões antes do código; reutilizar dec
 Expo Go não comprova integração de biblioteca nativa, biometria, push ou comportamento de release.
 Não incluir credenciais de servidor em EXPO_PUBLIC_, bundles, app config público ou assets.
 Tela não consulta SQLite nem cliente HTTP diretamente; hooks de caso de uso coordenam adapters pequenos.
+
+## Build de release com REA
+
+Antes de publicar, inspecionar o APK/IPA gerado, não só o código:
+
+- Android: `inspect_android_package` confirma Manifest final, permissões e componentes exportados.
+- iOS: `open_binary` + `inspect_artifact` e `inspect_plist` confirmam entitlements e configuração final.
+- Bundle JS extraído: `analyze_javascript_application` comprova ausência de segredo e de source map público.
+
+Requer o servidor MCP `rea` (pacote `rea-agents`). Ausente: rodar
+`npx -y rea-agents@latest doctor --client <claude_code|codex> --json` e registrar a inspeção como não executada;
+não alterar a configuração do agente sem plano e aprovação. Cada conclusão cita o Evidence ID retornado.

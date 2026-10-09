@@ -27,3 +27,14 @@ Ler `quality.md` antes de produzir ou revisar código.
 - Erro em biblioteca não encerra o processo por conveniência; definir exceção PHP e limpeza nativa.
 - Nenhum contexto por requisição em static mutável; globals de módulo usam lifecycle e mecanismo ZTS corretos.
 - Não prometer suporte a versão, JIT ou OPcache sem teste da combinação real.
+
+## Extensão compilada com REA
+
+Conferir o `.so`/`.dll` gerado para cada combinação da matriz:
+
+- ELF Linux: `inspect_binary_layout` para símbolos exportados, dependências e mitigações do build.
+- `open_binary` e busca de strings por caminho de build, mensagem de debug ou dado sensível embutido.
+
+Requer o servidor MCP `rea` (pacote `rea-agents`). Ausente: rodar
+`npx -y rea-agents@latest doctor --client <claude_code|codex> --json` e registrar a inspeção como não executada;
+não alterar a configuração do agente sem plano e aprovação. Cada conclusão cita o Evidence ID retornado.

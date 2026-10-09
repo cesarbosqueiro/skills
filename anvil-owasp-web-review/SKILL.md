@@ -23,3 +23,16 @@ ASVS define requisitos verificáveis; Top 10 orienta riscos e não substitui mat
 Fixar a release de ASVS e verificar identificadores na fonte antes de citá-los; não inventar IDs por memória.
 Em 2026-09-09: ASVS 5.0.0, OWASP Top 10:2025 e API Security Top 10:2023 são as referências consultadas.
 Revalidar releases na tarefa, preservar versão no relatório e usar a edição WSTG correspondente aos testes escolhidos.
+
+## Artefato publicado com REA
+
+Usar para conferir o que o build entrega ao navegador, não só o código-fonte:
+
+- Diretório de build ou bundle baixado: `analyze_javascript_application` para source maps expostos, rotas,
+  endpoints internos e segredos embutidos.
+- HAR ou captura mitmproxy do escopo autorizado: `inspect_web_network_capture` para respostas com dados excessivos.
+- Página aberta pelo revisor com CDP em loopback: `list_browser_targets`; observação passiva, sem interagir.
+
+Requer o servidor MCP `rea` (pacote `rea-agents`). Ausente: rodar
+`npx -y rea-agents@latest doctor --client <claude_code|codex> --json` e registrar a inspeção como não executada;
+não alterar a configuração do agente sem plano e aprovação. Cada conclusão cita o Evidence ID retornado.

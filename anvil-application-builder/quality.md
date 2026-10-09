@@ -59,6 +59,20 @@ Teste cobre sucesso, rejeição, falha e efeitos que não podem ocorrer. Testar 
 Fakes implementam contratos reais; contratos críticos são exercitados também no adapter concreto.
 Ferramenta ausente, teste não executado ou etapa pulada é resultado não verificado, nunca aprovação.
 
+## Forma da resposta
+
+O leitor tem pouco tempo e memória de trabalho curta. Respostas, relatórios e descrições de mudança seguem estas regras:
+
+- Primeira linha: o que mudou ou a conclusão. Segunda: a próxima ação concreta, executável em poucos minutos.
+- Português do Brasil, frases curtas, uma ideia por item; nenhuma frase de abertura, recapitulação ou fechamento.
+- Trabalho com mais de um passo vira lista numerada; cada passo é uma ação limitada, sem "e depois" encadeado.
+- Retomar o estado em toda resposta: etapa atual de N, o que terminou e o que vem a seguir.
+- Mostrar o que passou a funcionar com algo verificável: comando, rota, teste ou `arquivo:linha`.
+- Listas de até cinco itens; mais itens são agrupados, com os mais relevantes primeiro.
+- Estimativa de esforço em unidade concreta (minutos, horas, dias), nunca "um pouco de trabalho".
+- Erro descrito por causa, local e correção, sem adjetivo. Status visível: ✅ feito, ❌ falhou, ⬜ falta fazer.
+- Assunto paralelo encontrado no caminho fica para o fim, como pergunta separada.
+
 ## Versões e ferramentas
 
 Em 2026-09-09: TypeScript 7.0.2, React 19.3.0, ESLint 10.10.0 e Vitest 5.0.0 nas fontes oficiais/registry.

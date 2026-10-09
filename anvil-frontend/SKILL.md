@@ -23,3 +23,14 @@ UI nova usa Tailwind CSS com tokens e shadcn/ui; escolher uma família coerente 
 Não usar CSS puro por tela, componentes gigantes, any, acesso SQL no cliente ou templates com decisões implícitas.
 shadcn/ui copiado para o projeto é código sob manutenção do projeto, sujeito aos mesmos limites e revisão.
 Não instalar todas as bibliotecas candidatas; adotar apenas a capacidade necessária e registrar a decisão.
+
+## Build de produção com REA
+
+Antes da entrega, inspecionar o diretório de build com `analyze_javascript_application`:
+
+- Nenhum source map público sem decisão em ADR, nenhum segredo, endpoint interno ou módulo de servidor no cliente.
+- Rotas e imports observados batem com a arquitetura declarada.
+
+Requer o servidor MCP `rea` (pacote `rea-agents`). Ausente: rodar
+`npx -y rea-agents@latest doctor --client <claude_code|codex> --json` e registrar a inspeção como não executada;
+não alterar a configuração do agente sem plano e aprovação. Cada conclusão cita o Evidence ID retornado.

@@ -23,3 +23,18 @@ Sem binário/dispositivo, concluir revisão estática com limitações explícit
 Usar os grupos MASVS e procedimentos MASTG atuais com identificadores verificados na fonte.
 Não transportar níveis antigos MASVS L1/L2/R como classificação vigente nem tratar Top 10 Mobile como checklist
 completo.
+
+## Artefato release com REA
+
+Usar quando houver APK, IPA, AAB extraído ou `.app` do build de release autorizado:
+
+- Android: `inspect_android_package` para Manifest, permissões, componentes exportados e `debuggable`;
+  `search_android_classes` e `inspect_android_method` para armazenamento, TLS e chaves.
+- iOS: `open_binary` + `inspect_artifact`, depois `project_apple_application_graph` e `inspect_plist` para
+  entitlements, ATS e extensões; `trace_dylib_resolution` para SDKs nativos realmente carregados.
+- Bundle JS do Expo extraído do pacote: `analyze_javascript_application` para endpoints, chaves e source maps.
+- Evidência do artefato prevalece sobre o código JS quando divergem; a divergência vira achado.
+
+Requer o servidor MCP `rea` (pacote `rea-agents`). Ausente: rodar
+`npx -y rea-agents@latest doctor --client <claude_code|codex> --json` e registrar a inspeção como não executada;
+não alterar a configuração do agente sem plano e aprovação. Cada conclusão cita o Evidence ID retornado.
