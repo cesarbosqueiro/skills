@@ -1,0 +1,19 @@
+# redis.yml
+# Sincronização entre os servidores da network CraftWar: locks, cooldowns, presença e eventos.
+# Todos os servidores precisam apontar para o mesmo Redis e usar o mesmo prefixo.
+# Se o Redis cair, o plugin entra em modo degradado: ações que exigem lock são recusadas
+# com aviso ao jogador, e nada é gravado de forma insegura. Ao voltar, ressincroniza sozinho.
+
+connection:
+  host: "127.0.0.1"
+  port: 6379
+  # Deixe em branco se o Redis não exige senha.
+  password: ""
+  # Ative quando o Redis estiver fora da máquina ou da rede privada.
+  tls: false
+  # Tempo máximo (ms) aguardando resposta antes de considerar a operação falha.
+  timeout-ms: 2000
+
+# Prefixo de todas as chaves e canais. Igual em todos os servidores da mesma network.
+# Use outro prefixo para um ambiente de teste que compartilhe o mesmo Redis.
+key-prefix: "craftwar"

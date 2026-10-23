@@ -1,0 +1,21 @@
+# database.yml
+# Banco MySQL/MariaDB compartilhado por todos os servidores da network.
+# É a fonte de verdade: sem conexão válida o plugin não inicia.
+# Alterações neste arquivo exigem reiniciar o servidor; /kits reload não reconecta.
+
+connection:
+  host: "127.0.0.1"
+  port: 3306
+  database: "craftwar"
+  username: "craftwar_kits"
+  # Senha do usuário acima. Nunca deixe a senha de exemplo em produção.
+  password: ""
+
+pool:
+  # Conexões simultâneas deste plugin neste servidor. Some todos os plugins e servidores
+  # e mantenha o total abaixo do max_connections do banco. Recomendado: 4 a 10.
+  max-pool-size: 6
+  # Tempo máximo (ms) esperando uma conexão livre antes de falhar a operação.
+  connection-timeout-ms: 3000
+  # Avisa no console quando uma conexão fica presa por mais tempo (ms). Use 0 em produção.
+  leak-detection-ms: 0

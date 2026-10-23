@@ -1,0 +1,29 @@
+# config.yml
+# Comportamento local deste servidor para o plugin de kits.
+# Conexões ficam em database.yml e redis.yml. Valores comuns à network
+# (kits, recompensas, preços) ficam no banco e são alterados por /kits admin.
+
+# Identificador único deste servidor na network. Aparece em logs, locks e auditoria.
+# Use letras minúsculas, números e hífen. Dois servidores com o mesmo id corrompem locks.
+# Exemplos: "lobby-1", "survival-1", "eventos-1".
+server-id: "defina-o-id-deste-servidor"
+
+# Tempo máximo (segundos) que um jogador espera, ao entrar, o servidor anterior liberar seus dados.
+# Se estourar, a entrada é recusada com a mensagem "error.handoff.timeout" de lang/.
+handoff-wait-seconds: 5
+
+# Intervalo (segundos) entre gravações da fila de telemetria no banco.
+telemetry-flush-seconds: 10
+
+# Quantidade máxima de registros de telemetria em memória. Acima disso os mais antigos são descartados.
+telemetry-queue-limit: 5000
+
+# Idiomas carregados de plugins/<plugin>/lang/. O primeiro é o default para jogadores
+# cujo idioma do cliente não está na lista.
+languages: ["pt_BR"]
+
+# Idioma das mensagens de console (inicialização, alertas e erros).
+console-locale: "pt_BR"
+
+# Liga logs detalhados no console. Deixe false em produção.
+debug: false

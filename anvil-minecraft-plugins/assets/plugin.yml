@@ -1,0 +1,24 @@
+name: CraftWarKits
+version: "${version}"
+main: com.craftwar.kits.KitsPlugin
+api-version: "26.2"
+description: Kits resgatáveis sincronizados entre os servidores da network CraftWar.
+authors: [CraftWar]
+softdepend: [PlaceholderAPI, LuckPerms, ViaVersion]
+
+permissions:
+  craftwar.kits.claim:
+    description: Abrir a GUI de kits e resgatar kits disponíveis.
+    default: true
+  craftwar.kits.admin.reload:
+    description: Recarregar os arquivos de configuração do plugin.
+    default: op
+  craftwar.kits.admin.give:
+    description: Entregar um kit a outro jogador, registrado em auditoria.
+    default: op
+  craftwar.kits.admin.*:
+    description: Todas as permissões administrativas do plugin de kits.
+    default: op
+    children:
+      craftwar.kits.admin.reload: true
+      craftwar.kits.admin.give: true

@@ -1,0 +1,77 @@
+# lang/pt_BR.yml
+# Textos do plugin de kits em português do Brasil. Idioma default: o plugin usa este arquivo
+# embutido no jar para preencher qualquer chave ausente ou inválida nos outros idiomas.
+#
+# Mensagens de chat NÃO levam cor nem prefixo. O plugin monta "Kits » texto" com as cores
+# padrão da network. Use <hl>...</hl> só para destacar o dado importante (nome, tempo, valor).
+# Textos de GUI usam as cores de estado da network; aqui fica só o texto.
+# Não renomeie chaves; altere só o texto. Placeholders de cada chave estão listados acima dela.
+
+player:
+  claim:
+    # Tom: sucesso. Placeholders: <kit>
+    success: "Você resgatou o kit <hl><kit></hl>."
+    # Tom: aviso. Placeholders: <kit>, <remaining>
+    on-cooldown: "O kit <kit> libera em <hl><remaining></hl>."
+    # Tom: aviso. Placeholders: <kit>
+    already-claimed: "Você já resgatou o kit <hl><kit></hl>."
+    # Tom: aviso. Sem placeholders.
+    pending: "Aguarde, ainda estamos processando seu último pedido."
+
+gui:
+  kits:
+    # Título da tela. O plugin monta "Kits » <título>". Sem placeholders.
+    title: "Kits"
+    # Placeholders: <kit>
+    button-name: "Kit <kit>"
+    # Linhas de ação na lore. Sem placeholders.
+    action-claim: "Clique esquerdo para resgatar"
+    action-details: "Clique direito para ver itens"
+    # Placeholders: <state>
+    status-line: "Status: <state>"
+
+command:
+  # Tom: erro. Sem placeholders.
+  no-permission: "Você não tem permissão para isso."
+  # Tom: aviso. Placeholders: <usage>
+  invalid-usage: "Uso correto: <hl><usage></hl>"
+  help:
+    # Cabeçalho do bloco de ajuda. Sem placeholders.
+    header: "Comandos"
+    # Placeholders: <command>, <description>
+    line: "<hl><command></hl> — <description>"
+
+error:
+  # Tom: erro. Sem placeholders.
+  network-degraded: "Sincronização indisponível. Tente novamente em instantes."
+  handoff:
+    # Tom: erro. Mostrado ao recusar a entrada enquanto o servidor anterior salva os dados. Sem placeholders.
+    timeout: "Seus dados ainda estão sendo salvos. Entre novamente."
+  # Tom: erro. Sem placeholders.
+  generic: "Algo deu errado. Tente novamente em instantes."
+  # Tom: info. Resumo de avisos guardados enquanto uma tela estava aberta. Placeholders: <count>
+  queued-summary: "Você tem <hl><count></hl> avisos novos."
+
+console:
+  load:
+    # Placeholders: <languages>, <keys>, <alerts>
+    summary: "Idiomas carregados: <languages> | chaves: <keys> | alertas: <alerts>"
+    # Placeholders: <file>, <keys>
+    missing-keys: "Chaves ausentes em <file>, usando o texto padrão: <keys>"
+    # Placeholders: <file>, <keys>
+    unknown-keys: "Chaves desconhecidas ignoradas em <file>: <keys>"
+    # Placeholders: <file>, <key>
+    invalid-format: "MiniMessage inválido em <file> na chave <key>; usando o texto padrão."
+    # Placeholders: <file>, <key>, <placeholder>
+    missing-placeholder: "Placeholder <placeholder> ausente em <file> na chave <key>."
+    # Placeholders: <file>, <key>, <reason>
+    invalid-config: "Configuração inválida em <file> na chave <key>: <reason>"
+    # Placeholders: <property>, <value>
+    encoding: "Encoding <property>=<value> não é UTF-8; use -Dfile.encoding=UTF-8 e LANG=C.UTF-8."
+    # Placeholders: <target>, <reason>
+    connection-failed: "Falha ao conectar em <target>: <reason>. Plugin desabilitado."
+  error:
+    # Placeholders: <player>, <action>, <id>
+    action-failed: "Falha em <action> do jogador <player> (operação <id>)."
+    # Placeholders: <downtime>
+    redis-restored: "Redis reconectado após <downtime>; caches locais invalidados."
