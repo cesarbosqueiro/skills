@@ -1,0 +1,7 @@
+name: lint-workflow
+description: Executa actionlint nos workflows do repositório.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: docker run --rm -v "$PWD:/repo" -w /repo --entrypoint actionlint "$ACTIONLINT_IMAGE" -color

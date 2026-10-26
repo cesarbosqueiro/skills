@@ -1,0 +1,31 @@
+name: rollback-production
+description: Estende setup-ssh e volta a VPS para a release anterior.
+inputs:
+  host:
+    description: Endereço da VPS.
+    required: true
+  user:
+    description: Usuário de deploy.
+    required: true
+  private-key:
+    description: Chave privada exclusiva do pipeline.
+    required: true
+  known-hosts:
+    description: Linha de known_hosts conferida.
+    required: true
+  deploy-path:
+    description: Diretório do projeto na VPS.
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/setup/ssh
+      with:
+        host: ${{ inputs.host }}
+        user: ${{ inputs.user }}
+        private-key: ${{ inputs.private-key }}
+        known-hosts: ${{ inputs.known-hosts }}
+    - shell: bash
+      env:
+        DEPLOY_PATH: ${{ inputs.deploy-path }}
+      run: ssh deploy-target "$DEPLOY_PATH/deploy.sh" rollback

@@ -1,0 +1,14 @@
+smoke-production:
+  extends: [.docker-cli, .on-release-tag]
+  stage: smoke
+  needs: [deploy-production]
+  environment:
+    name: production
+    action: verify
+  script:
+    - apk add --no-cache curl
+    - >-
+      for attempt in 1 2 3 4 5 6; do
+      curl -fsS --max-time 5 "https://$APP_DOMAIN/healthz" && exit 0;
+      echo "tentativa $attempt sem resposta saudável"; sleep 10;
+      done; exit 1

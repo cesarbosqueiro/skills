@@ -1,0 +1,57 @@
+name: publish-image
+description: Estende setup-registry e publica um alvo com tags SemVer, SBOM e proveniência.
+inputs:
+  target:
+    description: Estágio do Dockerfile.
+    required: true
+  suffix:
+    description: Sufixo de caminho da imagem, vazio para a principal.
+    required: false
+    default: ""
+  ref-variable:
+    description: Nome da variável que o deploy recebe com a referência por digest.
+    required: true
+  token:
+    description: Token com packages write.
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/setup/registry
+      with:
+        token: ${{ inputs.token }}
+    - id: meta
+      uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+      with:
+        images: ${{ env.IMAGE_PATH }}${{ inputs.suffix }}
+        flavor: latest=false
+        tags: |
+          type=semver,pattern={{version}}
+          type=semver,pattern={{major}}.{{minor}}
+          type=sha,prefix=sha-
+    - id: push
+      uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      with:
+        context: .
+        target: ${{ inputs.target }}
+        push: true
+        sbom: true
+        provenance: mode=max
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        build-args: |
+          APP_VERSION=${{ steps.meta.outputs.version }}
+          APP_REVISION=${{ github.sha }}
+        cache-from: type=gha,scope=${{ inputs.target }}
+    - shell: bash
+      env:
+        REF_VARIABLE: ${{ inputs.ref-variable }}
+        IMAGE_NAME: ${{ env.IMAGE_PATH }}${{ inputs.suffix }}
+        IMAGE_DIGEST: ${{ steps.push.outputs.digest }}
+        RELEASE_FILE: ${{ runner.temp }}/release-${{ inputs.target }}.env
+      run: printf '%s=%s@%s\n' "$REF_VARIABLE" "$IMAGE_NAME" "$IMAGE_DIGEST" > "$RELEASE_FILE"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: release-${{ inputs.target }}
+        path: ${{ runner.temp }}/release-${{ inputs.target }}.env
+        retention-days: 30

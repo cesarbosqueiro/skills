@@ -1,0 +1,22 @@
+name: build-image
+description: Estende setup-docker e constrói um alvo de produção sem publicar.
+inputs:
+  target:
+    description: Estágio do Dockerfile.
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/setup/docker
+    - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      with:
+        context: .
+        target: ${{ inputs.target }}
+        cache-from: type=gha,scope=${{ inputs.target }}
+        cache-to: type=gha,mode=max,scope=${{ inputs.target }}
+        outputs: type=docker,dest=${{ runner.temp }}/image-${{ inputs.target }}.tar
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: image-${{ inputs.target }}
+        path: ${{ runner.temp }}/image-${{ inputs.target }}.tar
+        retention-days: 1

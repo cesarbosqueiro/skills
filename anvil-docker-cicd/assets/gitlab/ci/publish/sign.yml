@@ -1,0 +1,6 @@
+sign-image:
+  extends: [.cosign, .image-targets, .on-release-tag]
+  stage: sign
+  needs: [publish-image]
+  script:
+    - cosign sign --yes "$(printenv "$REF_VARIABLE")"

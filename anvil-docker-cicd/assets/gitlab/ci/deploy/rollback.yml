@@ -1,0 +1,9 @@
+rollback-production:
+  extends: [.ssh, .on-release-failure]
+  stage: rollback
+  needs: [smoke-production]
+  resource_group: production
+  environment:
+    name: production
+  script:
+    - ssh deploy-target "$DEPLOY_PATH/deploy.sh" rollback

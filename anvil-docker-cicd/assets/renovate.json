@@ -1,0 +1,30 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "docker:pinDigests",
+    "helpers:pinGitHubActionDigests",
+    ":semanticCommits"
+  ],
+  "labels": ["dependencies"],
+  "packageRules": [
+    {
+      "matchManagers": ["dockerfile", "docker-compose", "gitlabci", "github-actions"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchManagers": ["dockerfile", "docker-compose", "gitlabci", "github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
+      "groupName": "container e pipeline"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)\\.gitlab-ci\\.yml$/", "/(^|/)\\.github/workflows/.+\\.yml$/"],
+      "matchStrings": ["[A-Z_]+_IMAGE: (?<depName>[a-z0-9./-]+):(?<currentValue>[A-Za-z0-9._-]+)"],
+      "datasourceTemplate": "docker"
+    }
+  ]
+}

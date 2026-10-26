@@ -1,0 +1,9 @@
+name: lint-dockerfile
+description: Executa hadolint no Dockerfile com a configuração do projeto.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: >-
+        docker run --rm -v "$PWD:/work" -w /work --entrypoint hadolint "$HADOLINT_IMAGE"
+        --config .hadolint.yaml Dockerfile

@@ -1,0 +1,20 @@
+name: scan-image
+description: Executa Trivy no tar da imagem construída em build-image.
+inputs:
+  target:
+    description: Estágio do Dockerfile.
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: image-${{ inputs.target }}
+        path: ${{ runner.temp }}/scan
+    - shell: bash
+      env:
+        IMAGE_ARCHIVE: image-${{ inputs.target }}.tar
+      run: >-
+        docker run --rm -v "$RUNNER_TEMP/scan:/scan:ro" --entrypoint trivy "$TRIVY_IMAGE"
+        image --input "/scan/$IMAGE_ARCHIVE" --scanners vuln,secret --severity CRITICAL,HIGH
+        --ignore-unfixed --exit-code 1 --no-progress

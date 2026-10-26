@@ -1,0 +1,31 @@
+name: setup-ssh
+description: Configura o host deploy-target com chave e known_hosts verificados.
+inputs:
+  host:
+    description: Endereço da VPS.
+    required: true
+  user:
+    description: Usuário de deploy.
+    required: true
+  private-key:
+    description: Chave privada exclusiva do pipeline.
+    required: true
+  known-hosts:
+    description: Linha de known_hosts conferida contra o fingerprint da VPS.
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        DEPLOY_HOST: ${{ inputs.host }}
+        DEPLOY_USER: ${{ inputs.user }}
+        DEPLOY_SSH_KEY: ${{ inputs.private-key }}
+        DEPLOY_KNOWN_HOSTS: ${{ inputs.known-hosts }}
+      run: |
+        install -d -m 700 "$HOME/.ssh"
+        printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/id_deploy"
+        chmod 600 "$HOME/.ssh/id_deploy"
+        printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+        printf 'Host deploy-target\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n' \
+          "$DEPLOY_HOST" "$DEPLOY_USER" > "$HOME/.ssh/config"

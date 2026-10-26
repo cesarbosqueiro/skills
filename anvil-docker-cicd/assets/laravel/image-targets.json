@@ -1,0 +1,4 @@
+[
+  { "target": "prod", "suffix": "", "ref": "IMAGE_REF" },
+  { "target": "prod-web", "suffix": "/web", "ref": "WEB_IMAGE_REF" }
+]

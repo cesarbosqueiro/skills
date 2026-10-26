@@ -1,0 +1,15 @@
+deploy-production:
+  extends: [.ssh, .on-release-tag]
+  stage: deploy
+  needs: [publish-image, verify-signature]
+  resource_group: production
+  environment:
+    name: production
+    url: https://$APP_DOMAIN
+  script:
+    - scp deploy/docker-compose.prod.yml deploy/deploy.sh "deploy-target:$DEPLOY_PATH/"
+    - scp "$PROD_ENV_FILE" "deploy-target:$DEPLOY_PATH/.env.next"
+    - >-
+      printf '%s' "$REGISTRY_PULL_TOKEN"
+      | ssh deploy-target docker login "$CI_REGISTRY" -u "$REGISTRY_PULL_USER" --password-stdin
+    - ssh deploy-target "$DEPLOY_PATH/deploy.sh" deploy "$CI_COMMIT_TAG" "$IMAGE_REF" "${WEB_IMAGE_REF:-}"

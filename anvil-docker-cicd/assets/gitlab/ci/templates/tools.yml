@@ -1,0 +1,33 @@
+.trivy:
+  image:
+    name: $TRIVY_IMAGE
+    entrypoint: [""]
+  variables:
+    TRIVY_CACHE_DIR: .trivycache
+    TRIVY_NO_PROGRESS: "true"
+  cache:
+    key: trivy-db
+    paths: [.trivycache/]
+
+.cosign:
+  image:
+    name: $COSIGN_IMAGE
+    entrypoint: [""]
+  id_tokens:
+    SIGSTORE_ID_TOKEN:
+      aud: sigstore
+  before_script:
+    - mkdir -p "$HOME/.docker"
+    - registry_auth="$(printf '%s:%s' "$CI_REGISTRY_USER" "$CI_REGISTRY_PASSWORD" | base64 | tr -d '\n')"
+    - printf '{"auths":{"%s":{"auth":"%s"}}}' "$CI_REGISTRY" "$registry_auth" > "$HOME/.docker/config.json"
+
+.ssh:
+  extends: .docker-cli
+  before_script:
+    - apk add --no-cache openssh-client
+    - install -d -m 700 "$HOME/.ssh"
+    - install -m 600 "$DEPLOY_SSH_KEY" "$HOME/.ssh/id_deploy"
+    - install -m 644 "$DEPLOY_KNOWN_HOSTS" "$HOME/.ssh/known_hosts"
+    - >-
+      printf 'Host deploy-target\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n'
+      "$DEPLOY_HOST" "$DEPLOY_USER" > "$HOME/.ssh/config"

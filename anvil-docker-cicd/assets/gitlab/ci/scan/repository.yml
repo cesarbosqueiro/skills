@@ -1,0 +1,6 @@
+scan-repository:
+  extends: [.trivy, .on-every-pipeline]
+  stage: scan
+  needs: []
+  script:
+    - trivy fs --scanners secret,misconfig --severity CRITICAL,HIGH --exit-code 1 .

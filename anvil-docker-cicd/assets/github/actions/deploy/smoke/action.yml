@@ -1,0 +1,21 @@
+name: smoke-production
+description: Confere /healthz pelo domínio público, de fora da VPS.
+inputs:
+  domain:
+    description: Domínio público do projeto.
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        APP_DOMAIN: ${{ inputs.domain }}
+      run: |
+        for attempt in 1 2 3 4 5 6; do
+          if curl -fsS --max-time 5 "https://${APP_DOMAIN}/healthz"; then
+            exit 0
+          fi
+          printf 'tentativa %s sem resposta saudável\n' "$attempt"
+          sleep 10
+        done
+        exit 1

@@ -1,0 +1,14 @@
+build-image:
+  extends: [.buildx, .image-targets, .on-every-pipeline]
+  stage: build
+  needs: []
+  script:
+    - >-
+      docker buildx build
+      --target "$TARGET"
+      --cache-from "type=registry,ref=$IMAGE_PATH/cache"
+      --output "type=docker,dest=image-$TARGET.tar"
+      .
+  artifacts:
+    paths: [image-$TARGET.tar]
+    expire_in: 1 day

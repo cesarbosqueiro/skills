@@ -1,0 +1,12 @@
+name: test-suite
+description: Roda o serviço test do docker-compose.yml com banco e Redis reais.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        cp .env.example .env
+        docker compose --profile test run --rm --build test
+    - if: always()
+      shell: bash
+      run: docker compose --profile test down --volumes --remove-orphans

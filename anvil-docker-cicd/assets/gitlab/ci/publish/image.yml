@@ -1,0 +1,33 @@
+publish-image:
+  extends: [.buildx, .image-targets, .on-release-tag]
+  stage: publish
+  dependencies: []
+  script:
+    - release_version="${CI_COMMIT_TAG#v}"
+    - release_minor="${release_version%.*}"
+    - >-
+      docker buildx build
+      --target "$TARGET"
+      --cache-from "type=registry,ref=$IMAGE_PATH/cache"
+      --cache-to "type=registry,ref=$IMAGE_PATH/cache,mode=max"
+      --build-arg "APP_VERSION=$release_version"
+      --build-arg "APP_REVISION=$CI_COMMIT_SHA"
+      --label "org.opencontainers.image.source=$CI_PROJECT_URL"
+      --label "org.opencontainers.image.revision=$CI_COMMIT_SHA"
+      --label "org.opencontainers.image.version=$release_version"
+      --label "org.opencontainers.image.created=$CI_PIPELINE_CREATED_AT"
+      --tag "$IMAGE_PATH:$release_version"
+      --tag "$IMAGE_PATH:$release_minor"
+      --tag "$IMAGE_PATH:sha-$CI_COMMIT_SHORT_SHA"
+      --sbom=true
+      --provenance=mode=max
+      --metadata-file metadata.json
+      --push
+      .
+    - >-
+      image_digest="$(sed -n 's/.*"containerimage.digest": *"\([^"]*\)".*/\1/p' metadata.json)"
+    - test -n "$image_digest"
+    - printf '%s=%s@%s\n' "$REF_VARIABLE" "$IMAGE_PATH" "$image_digest" > "release-$TARGET.env"
+  artifacts:
+    reports:
+      dotenv: release-$TARGET.env

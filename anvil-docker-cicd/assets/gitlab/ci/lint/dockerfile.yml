@@ -1,0 +1,9 @@
+lint-dockerfile:
+  extends: .on-every-pipeline
+  stage: lint
+  image:
+    name: $HADOLINT_IMAGE
+    entrypoint: [""]
+  needs: []
+  script:
+    - hadolint --config .hadolint.yaml Dockerfile

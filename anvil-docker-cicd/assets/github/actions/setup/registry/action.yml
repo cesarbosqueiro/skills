@@ -1,0 +1,15 @@
+name: setup-registry
+description: Estende setup-docker com login no GHCR.
+inputs:
+  token:
+    description: Token com permissão de escrita ou leitura de pacotes.
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/setup/docker
+    - uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ inputs.token }}

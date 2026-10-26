@@ -1,0 +1,60 @@
+name: deploy-production
+description: Estende setup-ssh, envia a release para a VPS e executa deploy.sh.
+inputs:
+  host:
+    description: Endereço da VPS.
+    required: true
+  user:
+    description: Usuário de deploy.
+    required: true
+  private-key:
+    description: Chave privada exclusiva do pipeline.
+    required: true
+  known-hosts:
+    description: Linha de known_hosts conferida.
+    required: true
+  deploy-path:
+    description: Diretório do projeto na VPS.
+    required: true
+  env-file:
+    description: Conteúdo do .env de produção.
+    required: true
+  pull-user:
+    description: Usuário do token de leitura do registry.
+    required: true
+  pull-token:
+    description: Token só leitura do registry.
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/setup/ssh
+      with:
+        host: ${{ inputs.host }}
+        user: ${{ inputs.user }}
+        private-key: ${{ inputs.private-key }}
+        known-hosts: ${{ inputs.known-hosts }}
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        pattern: release-*
+        merge-multiple: true
+        path: ${{ runner.temp }}/release
+    - shell: bash
+      env:
+        DEPLOY_PATH: ${{ inputs.deploy-path }}
+        PROD_ENV_FILE: ${{ inputs.env-file }}
+        REGISTRY_PULL_USER: ${{ inputs.pull-user }}
+        REGISTRY_PULL_TOKEN: ${{ inputs.pull-token }}
+        RELEASE_VERSION: ${{ github.ref_name }}
+      run: |
+        set -a
+        cat "$RUNNER_TEMP"/release/*.env > "$RUNNER_TEMP/release.env"
+        . "$RUNNER_TEMP/release.env"
+        set +a
+        (umask 077 && printf '%s\n' "$PROD_ENV_FILE" > "$RUNNER_TEMP/.env.next")
+        scp deploy/docker-compose.prod.yml deploy/deploy.sh "deploy-target:$DEPLOY_PATH/"
+        scp "$RUNNER_TEMP/.env.next" "deploy-target:$DEPLOY_PATH/.env.next"
+        rm -f "$RUNNER_TEMP/.env.next"
+        printf '%s' "$REGISTRY_PULL_TOKEN" \
+          | ssh deploy-target docker login ghcr.io -u "$REGISTRY_PULL_USER" --password-stdin
+        ssh deploy-target "$DEPLOY_PATH/deploy.sh" deploy "$RELEASE_VERSION" "$IMAGE_REF" "${WEB_IMAGE_REF:-}"

@@ -1,0 +1,9 @@
+.image-targets:
+  parallel:
+    matrix:
+      - TARGET: prod
+        IMAGE_PATH: $CI_REGISTRY_IMAGE
+        REF_VARIABLE: IMAGE_REF
+      - TARGET: prod-web
+        IMAGE_PATH: $CI_REGISTRY_IMAGE/web
+        REF_VARIABLE: WEB_IMAGE_REF

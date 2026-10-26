@@ -1,0 +1,12 @@
+name: setup-targets
+description: Lê .github/image-targets.json e expõe a matriz de imagens do projeto.
+outputs:
+  matrix:
+    description: Lista JSON de alvos com target, suffix e ref.
+    value: ${{ steps.read.outputs.matrix }}
+runs:
+  using: composite
+  steps:
+    - id: read
+      shell: bash
+      run: printf 'matrix=%s\n' "$(jq -c . .github/image-targets.json)" >> "$GITHUB_OUTPUT"

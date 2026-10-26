@@ -1,0 +1,37 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/
+
+stages:
+  - lint
+  - test
+  - build
+  - scan
+  - publish
+  - sign
+  - verify
+  - deploy
+  - smoke
+  - rollback
+
+variables:
+  JOB_IMAGE: docker:29-cli
+  DIND_IMAGE: docker:29-dind
+  HADOLINT_IMAGE: hadolint/hadolint:v2.15.1-alpine
+  SHELLCHECK_IMAGE: koalaman/shellcheck-alpine:v0.11.0
+  TRIVY_IMAGE: aquasec/trivy:0.76.1
+  COSIGN_IMAGE: ghcr.io/sigstore/cosign/cosign:v3.1.4-dev
+  DEPLOY_PATH: /opt/apps/$CI_PROJECT_NAME
+
+include:
+  - local: ci/templates/*.yml
+  - local: ci/lint/*.yml
+  - local: ci/test/*.yml
+  - local: ci/build/*.yml
+  - local: ci/scan/*.yml
+  - local: ci/publish/*.yml
+  - local: ci/deploy/*.yml

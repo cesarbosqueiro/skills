@@ -1,0 +1,9 @@
+test-suite:
+  extends: [.docker, .on-every-pipeline]
+  stage: test
+  needs: []
+  script:
+    - cp .env.example .env
+    - docker compose --profile test run --rm --build test
+  after_script:
+    - docker compose --profile test down --volumes --remove-orphans

@@ -1,0 +1,27 @@
+.docker-cli:
+  image: $JOB_IMAGE
+
+.docker:
+  extends: .docker-cli
+  services:
+    - name: $DIND_IMAGE
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: /certs
+    DOCKER_TLS_VERIFY: "1"
+    DOCKER_CERT_PATH: /certs/client
+  before_script:
+    - docker info --format '{{.ServerVersion}}'
+
+.registry:
+  extends: .docker
+  before_script:
+    - !reference [.docker, before_script]
+    - printf '%s' "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+
+.buildx:
+  extends: .registry
+  before_script:
+    - !reference [.registry, before_script]
+    - docker buildx create --use --driver docker-container --name ci-builder

@@ -1,0 +1,9 @@
+name: scan-repository
+description: Procura segredo e misconfig de Dockerfile e Compose no repositório.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: >-
+        docker run --rm -v "$PWD:/work:ro" -w /work --entrypoint trivy "$TRIVY_IMAGE"
+        fs --scanners secret,misconfig --severity CRITICAL,HIGH --exit-code 1 --no-progress .
