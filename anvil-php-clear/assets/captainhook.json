@@ -1,0 +1,47 @@
+{
+  "commit-msg": {
+    "enabled": true,
+    "actions": [
+      {
+        "action": "\\CaptainHook\\App\\Hook\\Message\\Action\\Regex",
+        "options": {
+          "regex": "#^(feat|fix|refactor|perf|test|docs|build|ci|chore|revert)(\\([a-z0-9-]+\\))?!?: [^ ].{0,98}[^.]$#m"
+        }
+      },
+      {
+        "action": "\\CaptainHook\\App\\Hook\\Message\\Action\\Rules",
+        "options": [
+          "\\CaptainHook\\App\\Hook\\Message\\Rule\\MsgNotEmpty",
+          "\\CaptainHook\\App\\Hook\\Message\\Rule\\NoPeriodOnSubjectEnd",
+          "\\CaptainHook\\App\\Hook\\Message\\Rule\\SeparateSubjectFromBodyWithBlankLine"
+        ]
+      }
+    ]
+  },
+  "pre-commit": {
+    "enabled": true,
+    "actions": [
+      {
+        "action": "composer validate --strict --no-check-publish"
+      },
+      {
+        "action": "composer quality"
+      }
+    ]
+  },
+  "pre-push": {
+    "enabled": true,
+    "actions": [
+      {
+        "action": "XDEBUG_MODE=coverage composer unittests"
+      },
+      {
+        "action": "\\CaptainHook\\App\\Hook\\PHP\\Action\\TestCoverage",
+        "options": {
+          "minCoverage": 99,
+          "cloverXml": "var/clover.xml"
+        }
+      }
+    ]
+  }
+}

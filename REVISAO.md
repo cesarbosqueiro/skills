@@ -234,3 +234,19 @@ método e a separação em relação à documentação de entrega. O pacote não
 ### Validação desta expansão
 
 Links internos e limite de 120 colunas revisados. Não houve execução isolada contra outro cartão.
+
+## Expansão do catálogo: PHP clear
+
+Em 2026-11-24 foi acrescentado o pacote local:
+
+- [anvil-php-clear](anvil-php-clear/SKILL.md): PHP 8.0+ com contrato por interface, classes finais, factories,
+  builders, PHPDoc de arrays e cinco analisadores com cobertura mínima de 99%.
+
+A [decisão de criação](docs/adr/0009-skill-anvil-php-clear.md) registra o estilo extraído de um projeto de
+referência sem vínculo com ele, as divergências deliberadas do contrato comum e a troca do piso 7.4 por 8.0.
+
+### Validação desta expansão
+
+Esqueleto dos assets aprovado em PHP 8.4 por PHP CS Fixer, phpcs, PHPCompatibility, PHPMD, PHPStan max, Psalm 6
+e PHP Insights; 26 testes PHPUnit aprovados em 8.0 (Docker, 100% de linhas), 8.4 e 8.5.
+Fixture negativa rejeitada nas treze violações testadas; `mixed` nativo e CaptainHook ficaram sem verificação.
