@@ -9,7 +9,7 @@
   "require-dev": {
     "captainhook/captainhook": "^5.23",
     "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
-    "friendsofphp/php-cs-fixer": "^3.64",
+    "laravel/pint": "^1.32",
     "nunomaduro/phpinsights": "^2.11",
     "pheromone/phpcs-security-audit": "^2.0.1",
     "phpcompatibility/php-compatibility": "^9.3.5",
@@ -42,8 +42,8 @@
   "scripts": {
     "comments": "! grep -rnE '^[[:space:]]*(//|#([^\\[]|$)|/\\*([^*]|$))' src tests --include=*.php",
     "compat": "phpcs -p --standard=PHPCompatibility --runtime-set testVersion 8.0- --extensions=php src tests",
-    "fix": "php-cs-fixer fix",
-    "format": "php-cs-fixer fix --dry-run --diff",
+    "fix": "phpcbf --standard=phpcs.xml; pint",
+    "format": "pint --test",
     "insights": "phpinsights --no-interaction --config-path=phpinsights.php",
     "phpcs": "phpcs --standard=phpcs.xml",
     "phpmd": "phpmd src,tests ansi phpmd.xml",

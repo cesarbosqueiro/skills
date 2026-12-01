@@ -23,3 +23,21 @@ Ter teste específico sem fake do mecanismo que se quer verificar; não mockar E
 Testes transacionais precisam respeitar o gerenciador de transações da versão do framework, sem pressupostos universais.
 Factories usam states semânticos. Tempo e aleatoriedade são controlados; sem sleep como sincronização.
 Pest paralelo somente com isolamento de banco, cache e filas de cada processo configurado.
+
+## Padrão clear nos testes
+
+- Teste Pest com descrição do cenário (`it('rejects an expired coupon')`); PHPUnit usa `testCenarioDescrito`.
+- Arrange, Act, Assert; uma ação por teste; `toBe` e `assertSame` para escalar, nunca comparação frouxa.
+- Mock somente de interface própria (`IssueInvoiceActionInterface`), com interação relevante e proibida verificadas.
+- Fake escrito à mão implementa a interface real quando o cenário precisa de estado coerente.
+- Cada exceção de `@throws` tem teste com tipo e chave de mensagem esperados.
+- Factory e builder de domínio produzem o mesmo objeto para a mesma entrada.
+
+## Cobertura e arquitetura
+
+- Projeto novo: `pest --coverage --min=99` sobre `app`, no CI e no pre-push, com PCOV ou Xdebug.
+- Projeto em andamento: cobertura não pode cair; arquivo novo nasce coberto.
+- [assets/tests/Unit/ArchTest.php](assets/tests/Unit/ArchTest.php) verifica `strict_types`, Action sem Facade ou
+  Request, domínio sem framework e ausência de `env()` e helpers de depuração em `app`.
+- Teste de arquitetura complementa a revisão: não comprova interface por Action nem proporcionalidade.
+- Cobertura alta não justifica teste sem asserção de comportamento nem teste que só repete a implementação.

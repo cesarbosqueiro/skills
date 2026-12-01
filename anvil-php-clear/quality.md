@@ -33,9 +33,24 @@ Preservar requisitos existentes; justificar decisões na descrição da mudança
 3. Todo serviço, factory, repository, gerenciador e regra nasce com interface; consumidor depende dela.
 4. Aplicar Strategy para algoritmos substituíveis; Adapter para fronteiras incompatíveis; Factory para criação válida.
 5. Usar Repository, Builder, eventos, pipeline ou hierarquia somente quando o requisito precisar da capacidade.
+   Toda abstração passa pelo teste de proporcionalidade abaixo.
 6. Invariantes ficam explícitos em estrutura; configuração representa variação real. Não prever extensões hipotéticas.
 7. Separar domínio, aplicação e adapters por dependência, sem impor a mesma árvore de pastas a todos os projetos.
 8. Value object final sem variação pode ser construído localmente; interface ainda tipa quem o recebe de fora.
+
+## Proporcionalidade
+
+Código bem arquitetado é o menor desenho que protege uma variação, fronteira ou invariante existente hoje.
+Interface por serviço é o padrão clear; o resto do desenho precisa de requisito atual citável.
+
+- Antes de criar factory, builder, proxy, registry, template method, pipeline ou hierarquia, nomear o requisito
+  atual que ela atende. Sem requisito, não criar.
+- Factory só quando a criação tem regra: validação, normalização, escolha de implementação ou dependência.
+- Builder só com montagem incremental real ou quatro ou mais atributos opcionais.
+- Hierarquia abstrata só com duas ou mais implementações reais compartilhando fluxo.
+- Camada que só repassa a chamada sem alterar dado, regra ou aspecto é removida.
+- Proibido prever extensão: parâmetro, hook, evento ou configuração sem consumidor presente.
+- Na revisão, remover abstração sem requisito é melhoria válida e não quebra o padrão clear.
 
 ## Contratos operacionais quando aplicáveis
 
@@ -81,7 +96,7 @@ Arquivos prontos em [assets](assets); copiar para a raiz do projeto e ajustar so
 
 | Etapa | Ferramenta | Configuração |
 | --- | --- | --- |
-| Formatação | PHP CS Fixer, `@PSR12` e regras do estilo | `.php-cs-fixer.dist.php` |
+| Formatação | Pint, preset `psr12` com as regras do estilo | `pint.json` |
 | Estilo e segurança | PHP_CodeSniffer, PSR-12, Slevomat, security-audit | `phpcs.xml` |
 | Compatibilidade | PHPCompatibility a partir de 8.0 | script `compat` |
 | Tipos | PHPStan `level: max`, strict-rules e extensão PHPUnit | `phpstan.neon` |
@@ -91,7 +106,7 @@ Arquivos prontos em [assets](assets); copiar para a raiz do projeto e ajustar so
 | Testes | PHPUnit 9.6 estrito, cobertura mínima 99% | `phpunit.xml` |
 | Hooks | CaptainHook: mensagem, pre-commit e pre-push | `captainhook.json` |
 
-- `composer quality` executa formatter em checagem, comentários, phpcs, compat, phpmd, phpstan, psalm e testes.
+- `composer quality` executa `pint --test`, comentários, phpcs, compat, phpmd, phpstan, psalm e testes.
 - `composer insights` fica fora do agregado quando a versão de runtime não for suportada pela ferramenta.
 - O sniff de comentários não existe pronto: o script `comments` rejeita `//`, `#` e `/*` fora de docblock.
 - Executar a suíte e o lint sintático no PHP 8.0 e na versão mais nova suportada; analisadores rodam em
@@ -104,5 +119,30 @@ Arquivos prontos em [assets](assets); copiar para a raiz do projeto e ajustar so
 - Commits seguem Conventional Commits: `feat(escopo): ...`, `fix(escopo): ...`, `chore(deps): ...`.
 - Sem baseline. Ignore em configuração só para arquivo gerado, com origem identificada.
 
-Comandos: `composer install`, `composer quality`, `composer unittests`, `composer insights`.
+Comandos: `composer install`, `composer quality`, `composer fix`, `composer unittests`, `composer insights`.
+
+## Pint
+
+Pint é o único formatter. Consulta de 2026-12-01: Pint 1.32.3, que exige PHP 8.3+ no runtime de ferramentas;
+a sintaxe do código continua limitada ao piso 8.0 porque o `pint.json` não ativa migração acima de `@PHP80Migration`.
+
+Toda tarefa declara o regime na primeira resposta.
+
+Projeto novo, estrito:
+
+1. Copiar [assets/pint.json](assets/pint.json) para a raiz; nenhuma regra é removida ou relaxada.
+2. `laravel/pint` em `require-dev`, versão resolvida no lockfile. Nunca Pint global ou de outra versão.
+3. `pint --test` no repositório inteiro abre `composer quality`, o pre-commit e o CI; arquivo listado reprova.
+4. `exclude`, `notPath` e `notName` só para arquivo gerado ou de terceiro, com origem identificada.
+5. Ao corrigir, `phpcbf` roda antes e `pint` por último (`composer fix`).
+
+Projeto em andamento, tolerante:
+
+- Já usa Pint: seguir o `pint.json` existente; arquivo tocado sai formatado. Endurecer regras é mudança própria.
+- Usa PHP CS Fixer ou outro formatter: manter o existente dentro de feature ou bugfix; não reformatar em massa.
+- Adotar Pint é mudança dedicada `style: adotar pint`, só com formatação, com o hash em `.git-blame-ignore-revs`.
+  Depois dela vale o regime estrito.
+- Até a adoção, `pint --test --diff=main` verifica só o que mudou desde a branch base; `--dirty`, o não commitado.
+- Relevar só quando não houver ação possível no escopo, dizendo qual regra, por quê e qual mudança a resolveria.
+  Nenhum formatter executado é resultado não verificado, nunca aprovação.
 Ferramenta não executada, versão não testada ou cobertura não medida é resultado não verificado, nunca aprovação.

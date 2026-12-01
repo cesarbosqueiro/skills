@@ -18,7 +18,9 @@ Preservar requisitos existentes; justificar decisões na descrição da mudança
 - Nenhum comentário explicativo, comentário inline, código comentado ou marcador de tarefa no código produzido.
 - Somente docblocks necessários para tipos não expressáveis ou contrato público não expresso pela assinatura.
 - Docblock não é lugar para narrar implementação, justificar supressão ou repetir nomes e tipos óbvios.
-- Não inserir supressões inline. Corrigir código, configuração ou modelagem de dependência sem ocultar defeitos.
+- Supressão só em docblock do menor elemento, com nome exato da regra, quando assinatura imposta pelo framework
+  a exige ou o analisador comprova falso positivo; justificar na descrição da mudança.
+- Proibidos `@phpstan-ignore`, `@psalm-suppress` genérico, `phpcs:disable`, `@codingStandardsIgnore` e baseline nova.
 - Não escrever código incompleto. Fragmento documental deve declarar seu escopo; exemplo executável deve executar.
 - Dependências de terceiros não são reformatadas. Arquivos gerados devem ter origem e exclusão explícitas no build.
 - Código gerado executável também respeita nomenclatura, ausência de comentários e 120 colunas no gerador.
@@ -28,12 +30,13 @@ Preservar requisitos existentes; justificar decisões na descrição da mudança
 
 1. Identificar contrato observável, entradas, invariantes, efeitos, falhas e compatibilidade exigida.
 2. Começar pela função ou classe coesa mais simples que resolve o caso.
-3. Criar interface quando houver fronteira de IO, variação real ou contrato consumido independentemente.
+3. Action, serviço, gateway, factory com regra e regra de domínio nascem com interface (`clear-design.md`).
 4. Aplicar Strategy para algoritmos substituíveis; Adapter para fronteiras incompatíveis; Factory para criação válida.
 5. Usar Repository, Builder, eventos, pipeline ou hierarquia somente quando o requisito precisar da capacidade.
 6. Invariantes ficam explícitos em estrutura; configuração representa variação real. Não prever extensões hipotéticas.
 7. Separar domínio, aplicação e adapters por dependência, sem impor a mesma árvore de pastas a todos os projetos.
-8. Função pura pode depender de tipos concretos estáveis. Injeção não exige interface para cada objeto.
+8. DTO, value object, enum e artefatos do framework não recebem interface. Toda abstração passa pelo teste de
+   proporcionalidade de `clear-design.md`.
 
 ## Contratos operacionais quando aplicáveis
 
@@ -73,55 +76,99 @@ O leitor tem pouco tempo e memória de trabalho curta. Respostas, relatórios e 
 - Erro descrito por causa, local e correção, sem adjetivo. Status visível: ✅ feito, ❌ falhou, ⬜ falta fazer.
 - Assunto paralelo encontrado no caminho fica para o fim, como pergunta separada.
 
-## Versões e ferramentas
 
-Consulta oficial de 2026-09-09: Laravel 13.31.0, Pint 1.32.0, Larastan 3.11.0, PHPStan 2.2.13 e Pest 5.1.4.
-Sempre reconfirmar últimas estáveis antes de iniciar projeto/migração; fixar as versões resolvidas no lockfile.
-Laravel 13 exige PHP 8.3+; Pest 5 exige PHP 8.4+. Projeto novo adota PHP estável suportado por todo o conjunto.
-Não instalar Pest latest em runtime incompatível; preservar alvo existente até migração explícita.
-Usar Pint como único formatter de PHP do projeto, Larastan com level max e Pest com plugin Laravel compatível.
-Não chamar 9/10 de máximo: usar max da versão fixada e medir o efeito de atualizar a ferramenta.
+## Regime do projeto
+
+Toda tarefa declara o regime na primeira resposta: projeto novo ou projeto em andamento.
+
+- Projeto novo: criado nesta tarefa ou sem código de produção publicado. Todas as ferramentas abaixo entram
+  estritas desde o primeiro commit, sem baseline, exclusão ou exceção.
+- Projeto em andamento: preservar as ferramentas existentes; cada mudança deixa os arquivos tocados no padrão
+  e nunca piora métrica, cobertura ou baseline. Relevar uma regra só quando não houver ação possível dentro do
+  escopo, dizendo qual regra, por quê e qual seria a mudança dedicada para resolvê-la.
+
+## Pint
+
+Pint é o único formatter de PHP do projeto. Nenhum outro formatter roda sobre o mesmo código.
+
+Projeto novo, estrito:
+
+1. Copiar [assets/pint.json](assets/pint.json) para a raiz. Preset `laravel` com tipos estritos, comparação
+   estrita, imports ordenados e `void_return`; nenhuma regra é removida ou relaxada.
+2. `laravel/pint` em `require-dev`, versão resolvida no lockfile. Nunca Pint global ou de outra versão.
+3. Rodar `vendor/bin/pint` uma vez sobre o esqueleto do framework e commitar o resultado antes da primeira feature.
+4. `vendor/bin/pint --test` no repositório inteiro é a primeira etapa de `composer quality`, do pre-commit e do CI.
+   Qualquer arquivo listado reprova a entrega.
+5. `exclude`, `notPath` e `notName` só para arquivo gerado ou de terceiro, com origem identificada.
+6. Ao corrigir, `phpcbf` roda antes e `pint` por último; Pint é a palavra final sobre formato.
+
+Projeto em andamento, tolerante:
+
+- Já usa Pint: seguir o `pint.json` existente. Arquivo tocado sai formatado. Endurecer regras é mudança própria.
+- Não usa Pint ou usa outro formatter: não trocar nem reformatar em massa dentro de feature ou bugfix.
+  Formatar só os arquivos alterados com o formatter existente.
+- Adotar Pint é mudança dedicada `style: adotar pint`, só com formatação, sem lógica, com o hash registrado em
+  `.git-blame-ignore-revs`. Depois dela vale o regime estrito.
+- Até a adoção, `vendor/bin/pint --test --diff=main` verifica só o que mudou desde a branch base, e
+  `--dirty` verifica alterações locais não commitadas.
+- Runtime abaixo do exigido pelo Pint: rodar em runtime de ferramentas separado (container) ou manter o
+  formatter atual. Nenhum formatter executado é resultado não verificado, nunca aprovação.
+
+## Ferramentas
+
+Copiar os arquivos de [assets](assets) para a raiz e ajustar somente diretórios e namespaces.
+Consulta de 2026-12-01: Laravel 13.45.0, Pint 1.32.3 (PHP 8.3+), Larastan 3.15.0, PHPStan 2.3.7,
+PHP_CodeSniffer 3.13.6, Slevomat 8.22.1, PHPMD 2.15.0 e Pest 5.3.7 (PHP 8.4+, PHPUnit 13).
+Reconfirmar as últimas estáveis antes de iniciar projeto ou migração. Não instalar Pest 5 em runtime 8.3.
+
+| Etapa | Ferramenta | Configuração |
+| --- | --- | --- |
+| Formatação | Pint, preset `laravel` estrito | `pint.json` |
+| Regras que o Pint não cobre | PHPCS com Slevomat: 120 colunas, `final`, `mixed`, supressões | `phpcs.xml` |
+| Tipos | Larastan `level: max` com strict-rules, incluindo testes | `phpstan.neon` |
+| Design e tamanho | PHPMD: complexidade 8, método 40, classe 200, parâmetros 4 | `phpmd.xml` |
+| Arquitetura | Pest arch: `strict_types`, Action sem Facade, domínio sem framework | `tests/Unit/ArchTest.php` |
+| Testes | Pest com cobertura mínima de 99% em `app` | `composer coverage` |
+
+- `phpcs.xml` não carrega `PSR12`: formato é do Pint. Os dois juntos convergem num Laravel novo; conflito entre
+  eles é defeito de configuração, nunca motivo para desligar o Pint.
+- PHPMD exclui `StaticAccess`: Facades em rotas, migrations e providers são idiomáticas. A proibição de Facade em
+  Action e domínio é aplicada pelo teste de arquitetura.
+- `strictRules.dynamicCallOnStaticMethod` fica desligado: `$this->assert...` é a forma dos testes.
+- Teste de arquitetura usa a forma `arch('...', function (): void { expect(...)... })`; a forma encadeada
+  `arch()->expect()` não é entendida pelo PHPStan. Fica em `tests/Unit`, dentro de uma suíte do `phpunit.xml`.
+- Sem `static_lambda` no Pint e sem `StaticClosure` no PHPCS: closures de teste Pest, `state()` de factory e
+  macros recebem bind do framework, e closure estática quebra em runtime.
+- Regras sem ferramenta são revisadas à mão: interface por Action e factory, ordem dos membros, nomes e
+  proporcionalidade.
+- Comentários: o script `comments` rejeita `//`, `#` e `/*` fora de docblock em `app`, `database`, `routes` e
+  `tests`. `config` publicado pelo framework fica fora dessa checagem.
+- Baseline legada só diminui. Projeto novo não tem baseline.
 
 ```json
 {
-  "preset": "laravel"
+  "scripts": {
+    "comments": "! grep -rnE '^[[:space:]]*(//|#([^\\[]|$)|/\\*([^*]|$))' app database routes tests --include=*.php",
+    "format": "pint --test",
+    "fix": "phpcbf --standard=phpcs.xml; pint",
+    "phpcs": "phpcs --standard=phpcs.xml",
+    "phpstan": "phpstan analyse --no-progress --memory-limit=1G",
+    "phpmd": "phpmd app,database,routes,tests ansi phpmd.xml",
+    "tests": "pest --parallel",
+    "coverage": "pest --coverage --min=99",
+    "quality": ["@format", "@comments", "@phpcs", "@phpstan", "@phpmd", "@coverage"]
+  }
 }
 ```
-
-```neon
-includes:
-    - vendor/larastan/larastan/extension.neon
-parameters:
-    level: max
-    paths:
-        - app
-        - config
-        - database
-        - routes
-        - tests
-```
-
-Instalar squizlabs/php_codesniffer como dependência de desenvolvimento compatível com o runtime.
-Copiar [assets/phpcs.xml](assets/phpcs.xml) para phpcs.xml na raiz; este ruleset complementa o Pint.
-
-Pint não garante linha120/classe200/arquivo300/função40. PHPCS Generic.Files.LineLength usa lineLimit e
-absoluteLineLimit iguais a 120, com ignoreComments=false. Não inventar opção max_line_length no Pint.
-Verificador por token rejeita T_COMMENT; docblocks só quando necessários. AST mede limites e identificadores próprios.
-Não habilitar regras que obriguem comentários de classe ou método redundantes.
-Análise inclui testes. Baseline legada pode apenas diminuir; nenhum ignore novo para concluir uma entrega.
 
 ```sh
 composer validate --strict
 composer check-platform-reqs
-vendor/bin/pint --test
-vendor/bin/phpcs --standard=phpcs.xml app config database routes tests
-vendor/bin/phpstan analyse --memory-limit=1G
-vendor/bin/pest
+composer quality
 ```
 
-Configurar verificador AST/token no projeto antes de declarar os limites estruturais aprovados.
-Acrescentar verificação estrutural e suítes de integração pertinentes; não declarar execução se ferramenta faltar.
-Runtime fixado no CI, bootstrap real e dependências resolvidas são necessários para validar a configuração completa.
+`composer quality` roda no pre-commit e no CI. Formatter, lint, análise e testes são etapas distintas;
+etapa não executada, versão não testada ou cobertura não medida é resultado não verificado, nunca aprovação.
 
 ## Fontes
 
@@ -129,4 +176,4 @@ Runtime fixado no CI, bootstrap real e dependências resolvidas são necessário
 - [Pint](https://laravel.com/docs/13.x/pint).
 - [Larastan](https://github.com/larastan/larastan).
 - [Níveis PHPStan](https://phpstan.org/user-guide/rule-levels).
-- [Instalação Pest](https://pestphp.com/docs/installation).
+- [Pest](https://pestphp.com/docs/installation) e [testes de arquitetura](https://pestphp.com/docs/arch-testing).

@@ -75,7 +75,7 @@ O leitor tem pouco tempo e memória de trabalho curta. Respostas, relatórios e 
 
 ## Ferramentas PHP
 
-- Formatação PSR-12 pelo PHP CS Fixer; fixar versão compatível no ambiente de ferramentas.
+- Formatação pelo Pint com preset `psr12`, único formatter do projeto; regras na seção Pint abaixo.
 - PHPStan com `level: max`, zero ignores novos e análise de produção e testes.
 - PHP_CodeSniffer com `Generic.Files.LineLength`: lineLimit=120, absoluteLineLimit=120, ignoreComments=false.
 - O formatter não garante limite absoluto; executar a checagem de comprimento depois da formatação.
@@ -110,12 +110,43 @@ parameters:
 ```
 
 Salvar os blocos como phpstan.neon e phpcs.xml na raiz; instalar as ferramentas no ambiente compatível declarado.
-Configurar PHP CS Fixer com @PSR12, finder limitado a src/tests e sem regras que obriguem comentários.
+Configurar `pint.json` como na seção Pint, sem regras que obriguem comentários.
 
-Comandos locais: `vendor/bin/php-cs-fixer fix --dry-run --diff`, `vendor/bin/phpcs --standard=phpcs.xml`,
+Comandos locais: `vendor/bin/pint --test`, `vendor/bin/phpcs --standard=phpcs.xml`,
 `vendor/bin/phpstan analyse` e o runner da suíte fixado no projeto. Diretórios seguem o layout real.
 Executar lint sintático com o PHP-alvo; não atribuir compatibilidade somente a config.platform.
 Separar o runtime PHP 7.4 do runtime moderno de PHPStan/formatters quando as ferramentas exigirem isso.
 No PHPStan configurar `phpVersion: 70400` e dependências analisadas do projeto-alvo.
 Fixar plataforma Composer em PHP 7.4; escolher Pest/PHPUnit que realmente execute nessa versão.
 Não atualizar dependências para requisito posterior sem mudança explícita de alvo.
+
+## Pint
+
+Pint é o único formatter. Consulta de 2026-12-01: Pint 1.32.3, que exige PHP 8.3+ no runtime de ferramentas.
+Com alvo PHP 7.4, rodar Pint no runtime de ferramentas e o lint sintático no PHP-alvo.
+Preset `per` é proibido: ele adiciona vírgula final em lista de parâmetros, sintaxe de PHP 8.0.
+
+```json
+{
+  "preset": "psr12",
+  "rules": {
+    "declare_strict_types": true,
+    "no_unused_imports": true,
+    "ordered_imports": {"sort_algorithm": "alpha"},
+    "strict_comparison": true,
+    "strict_param": true
+  }
+}
+```
+
+Toda tarefa declara o regime na primeira resposta.
+
+- Projeto novo, estrito: `pint.json` acima na raiz, nenhuma regra relaxada; `laravel/pint` em `require-dev` com
+  versão no lockfile; `pint --test` no repositório inteiro no pre-commit e no CI, e arquivo listado reprova.
+  `exclude` só para gerado ou terceiro, com origem identificada. Ao corrigir, `phpcbf` antes e `pint` por último.
+- Projeto em andamento, tolerante: com Pint, seguir o `pint.json` existente e formatar o arquivo tocado. Com outro
+  formatter, mantê-lo dentro de feature ou bugfix, sem reformatar em massa.
+- Adotar Pint é mudança dedicada `style: adotar pint`, só com formatação, com hash em `.git-blame-ignore-revs`.
+  Até lá, `pint --test --diff=main` verifica só o que mudou desde a branch base.
+- Relevar só quando não houver ação possível no escopo, dizendo qual regra, por quê e qual mudança a resolveria.
+  Nenhum formatter executado é resultado não verificado, nunca aprovação.

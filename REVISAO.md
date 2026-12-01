@@ -250,3 +250,17 @@ referência sem vínculo com ele, as divergências deliberadas do contrato comum
 Esqueleto dos assets aprovado em PHP 8.4 por PHP CS Fixer, phpcs, PHPCompatibility, PHPMD, PHPStan max, Psalm 6
 e PHP Insights; 26 testes PHPUnit aprovados em 8.0 (Docker, 100% de linhas), 8.4 e 8.5.
 Fixture negativa rejeitada nas treze violações testadas; `mixed` nativo e CaptainHook ficaram sem verificação.
+
+## Pint estrito e Laravel clear
+
+Em 2026-12-01 as skills PHP passaram a usar Pint como único formatter, com regime estrito em projeto novo e
+tolerante em projeto em andamento. `anvil-laravel` incorporou o padrão clear em
+[clear-design.md](anvil-laravel/clear-design.md), com seção de proporcionalidade contra abstração sem requisito,
+e ganhou assets de Pint, PHPCS, Larastan, PHPMD e teste de arquitetura Pest.
+A [decisão](docs/adr/0010-pint-estrito-e-laravel-clear.md) registra presets, alternativas e verificação.
+
+### Validação desta expansão
+
+Laravel 13.45.0 novo aprovado em todas as etapas, com cobertura de 100% medida em container PHP 8.4 com PCOV.
+Esqueleto clear aprovado com Pint no lugar do PHP CS Fixer. Saída do preset `psr12` aprovada em PHP 7.4.
+CaptainHook e matriz PHP 8.0 do clear não foram reexecutados nesta mudança.
